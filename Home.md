@@ -6,7 +6,7 @@ json-sl is a scripting language for json. It's very young, and the features aren
 
 # Understanding json-sl
 json-sl has a name parser and a value parser. They are very similar in terms of syntax, but serve different purposes. Let's look at some JSON:
-```
+```JSON
   {
     "name": "Paul",
     "skills": {
@@ -25,12 +25,12 @@ Here we have an object representing a web developer. A developer has a name and 
 That's great data and all, and we can process that data to place this developer on the right job. There's a problem though, we have to process all of this data for all of the developers to figure out who is best fit for the "Web Developer" position.
 
 Well, json-sl has math, so we could simply add this field:
-```
+```JSON
 "web_developer": "(javascript + html +  nodejs + php + css) / 5"
 ```
 
 So our json-sl would look like this:
-```
+```JSON
   {
     "name": ".Paul",
     "skills": {
@@ -44,7 +44,7 @@ So our json-sl would look like this:
   }
 ```
 json-sl output:
-```
+```JSON
   {
     "name": "Paul",
     "skills": {
@@ -66,7 +66,18 @@ So great, json-sl was able to provide a score for a web developer. The problem n
 
 ## How to use conditional properties in json-sl
 Conditional properties allow us to use the name parser in json-sl to set properties (or not) based on conditions we set. We can use conditional properties to solve the problem above. It's possible to put a conditional right in Paul's skills object, but we'll end up moving the logic out of the developer later.
+
+Now we're going to need a flag to know if we're concerned with PHP or Node.js. We'll use 0 to represent PHP, and 1 for Node.js. We'll just set it to `rand(0,1)` for now.
+```JSON
+  "type": "rand(0,1)"
 ```
+Once we have that, we can use conditions to determine when to set properties.
+```JSON
+  "full_stack if type is 0": "(javascript + html + php + css) / 4",
+  "full_stack if type is 1": "(javascript + html + nodejs + css) / 4"
+```
+Here's what it would look like in full up to this point:
+```JSON
 {
   "name": ".Paul",
   "skills": {
@@ -81,10 +92,48 @@ Conditional properties allow us to use the name parser in json-sl to set propert
   }
 }
 ```
-
-
-To solve that, let's separate concerns. We'll assume that our script is going to run on several different devs, so let's design it so we can take a dev as input. 
+The output for the above script, if `type` were 0:
+```JSON
+{
+  "name": ".Paul",
+  "skills": {
+    "type": "0",
+    "javascript": 32,
+    "html": 51,
+    "nodejs": 45,
+    "php": 25,
+    "css": 84,
+    "full_stack": 48
+  }
+}
 ```
+
+The problem with the above code, is that the calculations are tied to the developer. Once we build "Paul", his "full_stack" experience is a static number. If we used that code, we'd have to rebuild the developer database often. We don't want to do that. The usefulness of json-sl starts when we run calculations on input data.
+
+To remedy that, let's separate concerns.
+
+## How to work with input in json-sl
+The application running json-sl could run in a loop or something with several chunks of data each interacting with json-sl separately. The application then reads in this json-sl script, and replaces the "input" field (below) with real data. Our psuedo-dev may work as a specification which the parent application can use as a clue to the type of data expected by our script.
+
+Here's an example of using Node.js with json-sl and the `fullStack.json` file we're creating in this tutorial. _The function `magicDevLocator()` is not a real function. :(_
+```JavaScript
+// Require jsonSL:
+const jsonSL = require('json-sl');
+
+// Grab our json-sl file:
+let fullStack = require('fullStack.json');
+
+// Grab a dev
+let dev = magicDevLocator();
+
+// Replace our json-sl input with the dev
+fullStack.input = dev;
+
+// Prosper
+let result = jsonSL(fullStack);
+```
+We'll assume that our script is going to run on several different _devs_, so let's design it so we can take a _dev_ as input. 
+```JSON
 {
   "input": {
     "name": ".Paul",
@@ -98,8 +147,10 @@ To solve that, let's separate concerns. We'll assume that our script is going to
   }
 }
 ```
-Great. Now we're going to need a flag to know if we're concerned with PHP or Node.js. We'll use 0 to represent PHP, and 1 for Node.js. We'll just set it to `rand(0,1)` for now.
-```
+Great. Paul is our psuedo-dev. Our mother-script is able to give us Devs just like Paul now. 
+
+We're going to need that `type` field we took out of Paul's data.
+```JSON
 {
   "input": {
     "name": ".Paul",
@@ -115,16 +166,124 @@ Great. Now we're going to need a flag to know if we're concerned with PHP or Nod
 }
 ```
 Now we want to evaluate Paul's skills based on the type of job. Before we do that, though, let's use a **reference** so we don't have to type as much. We'll just reference "skills".
-```
+```JSON
   ...
   "type": "rand(0,1)",
   "skills": "input.skills"
 ```
-Now for the conditional,
-```
+Now to place that conditional we took out of Paul's data earlier:
+```JSON
   ...
   "skills": "input.skills",
   "dev_experience if type is 0": "(skills.javascript + skills.html + skills.php + skills.css) / 4",
   "dev_experience if type is 1":"(skills.javascript + skills.html + skills.nodejs + skills.css) / 4"
+}
+```
+
+We should also include a String telling us if the test was for PHP or Node.js. We do have 0 and 1, and we can just try and remember that. Strings are more clear, though.
+```JSON
+  ...
+  "job if type is 0": ".PHP",
+  "job if type is 1": ".Node.js"
+```
+The entire script up to this point:
+```JSON
+{
+  "input": {
+    "name": ".Paul",
+    "skills": {
+      "javascript": 32,
+      "html": 51,
+      "nodejs": 45,
+      "php": 25,
+      "css": 84
+    }
+  },
+  "type": "rand(0,1)",
+  "skills": "input.skills",
+  "dev_experience if type is 0": "(skills.javascript + skills.html + skills.php + skills.css) / 4",
+  "dev_experience if type is 1":"(skills.javascript + skills.html + skills.nodejs + skills.css) / 4",
+  "job if type is 0": ".PHP",
+  "job if type is 1": ".Node.js"
+}
+```
+The output is based on `type`. For 0, the result is:
+```JSON
+{
+  "input": {
+    "name": ".Paul",
+    "skills": {
+      "javascript": 32,
+      "html": 51,
+      "nodejs": 45,
+      "php": 25,
+      "css": 84,
+    }
+  },
+  "type": "0",
+  "skills": {
+      "javascript": 32,
+      "html": 51,
+      "nodejs": 45,
+      "php": 25,
+      "css": 84
+    },
+  "dev_experience": 48,
+  "job": ".PHP"
+}
+```
+
+## How to Control Output in json-sl
+In json-sl, if an object has a `value` property, the rest of the object is forgotten, and the value is returned instead. We can use that to limit our output to exactly what we want.
+
+Our above script works fine, but the output is too verbose. Let's use `value` to make our output smaller.
+```JSON
+  "value": {
+    "job": "parent.job",
+    "name": "parent.input.name",
+    "experience": "parent.dev_experience"
+  }
+```
+
+Now, our entire script looks like:
+```
+{
+  "input": {
+    "name": ".Paul",
+    "skills": {
+      "javascript": 32,
+      "html": 51,
+      "nodejs": 45,
+      "php": 25,
+      "css": 84
+    }
+  },
+  "type": "rand(0,1)",
+  "skills": "input.skills",
+  "dev_experience if type is 0": "(skills.javascript + skills.html + skills.php + skills.css) / 4",
+  "dev_experience if type is 1":"(skills.javascript + skills.html + skills.nodejs + skills.css) / 4",
+  "job if type is 0": ".PHP",
+  "job if type is 1": ".Node.js",
+  "value": {
+    "job": "parent.job",
+    "name": "parent.input.name",
+    "experience": "parent.dev_experience"
+  }
+}
+```
+The output looks much better now,
+```JSON
+{
+  "job": "PHP",
+  "name": "Paul",
+  "experience": 48
+}
+```
+or
+```JSON
+{
+  "job": "Node.js",
+  "name": "Paul",
+  "experience": 53
 }
 ```
