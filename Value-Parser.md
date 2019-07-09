@@ -82,24 +82,24 @@ Result:
 
 ### `range ( e:start, e:end )`
 Generates a range of numbers starting at `start` until `end` (inclusive)
-```
+```JSON
 {
   "value": "range(3, 10)"
 }
 ```
 Result:
-```
+```JSON
 [3, 4, 5, 6, 7, 8, 9, 10]
 ```
 
 ### `range ( e:start, e:end, e:step )`
 Generates a range of numbers starting at `start` until `end` (inclusive), counting by `step`. The `end` will not be included if it doesn't fall in line with `step`.
-```
+```JSON
 {
   "value": "range(3, 10, 2)"
 }
 ```
 Result:
-```
+```JSON
 [3, 5, 7, 9]
 ```
