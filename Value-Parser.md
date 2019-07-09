@@ -20,7 +20,7 @@ json-sl will summon the Value Parser to parse every string-type property. The co
 }
 ```
 
-## Operators
+## Maths
 json-sl is mostly concerned with numbers. The Value Parser supports mathematical operators. 
 ```JSON
 {
@@ -33,13 +33,73 @@ Which results in:
 ```JSON
 161280
 ```
-Here are the operators supported:
-* **+** `a + b` Addition
-* **-** `a - b` Subtraction
-* **\*** `a * b` Multiplication
-* **/** `a / b` Division
-* **^** `a ^ b` Exponent
-* **!** `a!` Factorial
-* **%** `a%` Percent (n/100)
-* **()** `(a + b) / 3`
+Here are the mathematical operators:
+* **+** `e + e` Addition
+* **-** `e - e` Subtraction
+* **\*** `e * e` Multiplication
+* **/** `e / e` Division
+* **^** `e ^ e` Exponent
+* **!** `e!` Factorial
+* **%** `e%` Percent _(n/100)_
+* **()** `(e)` Parenthesis
 
+The Value Parser also supports the constants `E` and `PI` (it's referencing JavaScript's `Math.E` and `Math.PI` values)
+
+## Built-in Functions
+The Value Parser supports built-in functions.
+
+### `rand ( e:min , e:max )`
+Generates a random number between `min` and `max`.
+```JSON
+{
+  "roll": "rand(1, 7)"
+}
+```
+
+### `round ( e )`
+Rounds a number to the closest whole number.
+```JSON
+{
+  "value": "round(3.14)"
+}
+```
+Result:
+```JSON
+3
+```
+
+### `range ( e:end )`
+Generates a range of numbers starting at `0` until `end` (inclusive)
+```JSON
+{
+  "value": "range(3)"
+}
+```
+Result:
+```JSON
+[0, 1, 2, 3]
+```
+
+### `range ( e:start, e:end )`
+Generates a range of numbers starting at `start` until `end` (inclusive)
+```
+{
+  "value": "range(3, 10)"
+}
+```
+Result:
+```
+[3, 4, 5, 6, 7, 8, 9, 10]
+```
+
+### `range ( e:start, e:end, e:step )`
+Generates a range of numbers starting at `start` until `end` (inclusive), counting by `step`. The `end` will not be included if it doesn't fall in line with `step`.
+```
+{
+  "value": "range(3, 10, 2)"
+}
+```
+Result:
+```
+[3, 5, 7, 9]
+```
