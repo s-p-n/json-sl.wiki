@@ -1,10 +1,60 @@
 Hi!
 
-This is documentation for json-sl. 
+This is documentation for json-sl. In order to understand json-sl, you should probably understand JSON first. 
 
+### Learn [JSON](https://json.org) in 2 Minutes
+If you know all of these rules, you know JSON.
+* JSON is a data-storage format. 
+* A valid JSON document is exactly one JSON `value`.
+
+**Value**: any of these things:
+* **Object**: 0 or more `properties` between `{` and `}` separated by `,`
+* * **Property**: A `name` followed by `:` followed by a `value`.
+```
+{
+    "foo": false,
+    "bar": true
+}
+```
+* * * **Name**: A `string` representing the name of this property.
+* **Array**: 0 or more `values` between `[` and `]` separated by `,`
+* **String**: `"` followed by 0 or more of any character except `"` followed by `"`.
+* * _Tip_: See [json.org](https://json.org/)- you can include `"` and other special characters in your `string` by using a backslash, ie: 
+```
+{
+    "The \"so-called\" name": "Spider-Man",
+    "Leading Theory": "Peter Parker"
+}
+```
+* **Number**: A number... See https://json.org.
+* **true**: Literally, the word `true`
+* **false**: `false`
+* **null**: `null`
+
+Here is some JSON you might find in a top-secret intelligence agency's database:
+```
+{
+  "name": "Fred",
+  "main hand": {
+    "name": "pencil",
+    "led remaining": 0.5,
+    "is deadly": true
+  },
+  "other hand": null,
+  "is ready": false,
+  "flagged for home invasion": true,
+  "armpits sniffed": [
+    "Fred", "Gilbert", "Jessica", "Velma"
+  ],
+  "cash": 450
+}
+```
+That's it, now you're ready to start using JSON, and learning json-sl :)
+
+## Part 1
 json-sl is a scripting language for json. It's very young, and the features aren't really in stone yet. However, if you're planning on processing JSON in your app, you may be interested in how json-sl handles this problem.
 
-# Understanding json-sl
+### Understanding json-sl
 json-sl has a name parser and a value parser. They are very similar in terms of syntax, but serve different purposes. Let's look at some JSON:
 ```JSON
   {
@@ -20,7 +70,7 @@ json-sl has a name parser and a value parser. They are very similar in terms of 
 ```
 Here we have an object representing a web developer. A developer has a name and a set of 5 skills (in this example).
 
-## How to perform maths in json-sl
+### How to perform maths in json-sl
 
 That's great data and all, and we can process that data to place this developer on the right job. There's a problem though, we have to process all of this data for all of the developers to figure out who is best fit for the "Web Developer" position.
 
@@ -28,6 +78,7 @@ Well, json-sl has math, so we could simply add this field:
 ```JSON
 "web_developer": "(javascript + html +  nodejs + php + css) / 5"
 ```
+We're setting a property, `web_developer`, to an equation here. The equation represents the average of the developer's skills. As you can see, we get the average by adding the skills together and dividing them by `5` (because there are 5 skills.)
 
 So our json-sl would look like this:
 ```JSON
@@ -57,11 +108,14 @@ json-sl output:
     }
   }
 ```
+As you can see, json-sl parses the equation to produce JSON that's ready to be used in our app. Our app doesn't need to know the equation used to create the `web_developer` average. On the other hand, our app has access to the json-sl version.
 
+### Strings
 In the json-sl input you may or may not have noticed, but the `name` field was changed from "Paul" to ".Paul", and then json-sl removed the `.` in the output. What's going on here?
 
 The `.` operator (when in the very front of strings) is used to signal off the value parser for this line, and return a string instead. For now it works as a good way to return a string like "Paul".
 
+## Part 2
 So great, json-sl was able to provide a score for a web developer. The problem now is, that score isn't really relevant. See, some projects focus on PHP full-stack developers, where other projects require Node.js devs. What now?
 
 ## How to use conditional properties in json-sl
