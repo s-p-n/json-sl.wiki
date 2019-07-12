@@ -9,7 +9,7 @@ If you know all of these rules, you know JSON.
 
 **Value**: any of these things:
 * **Object**: 0 or more `properties` between `{` and `}` separated by `,`
-* * **Property**: A `name` followed by `:` followed by a `value`.
+* * **Property**: A `name` followed by `:` followed by a `value`. Properties **only** exist inside of `objects`.
 ```
 {
     "foo": false,
@@ -26,10 +26,10 @@ If you know all of these rules, you know JSON.
     "Leading Theory": "Peter Parker"
 }
 ```
-* **Number**: A number... See https://json.org.
+* **Number**: A number like `0` or `45000` or `-0.34` or `-32.5e-8` See https://json.org for more information.
 * **true**: Literally, the word `true`
-* **false**: `false`
-* **null**: `null`
+* **false**: Literally, the word `false`
+* **null**: Literally, the word `null`
 
 Here is some JSON you might find in a top-secret intelligence agency's database:
 ```
